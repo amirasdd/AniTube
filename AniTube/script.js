@@ -88,7 +88,28 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'MOVE!',
             description: "I'm touring America with some friends! Get your tix at https://scribbleshowdown.com/ http://domics.spreadshirt.com/",
             youtubeId: 'MG5ktOZGTyA'
+        },
+        {
+            title: 'The Stuggle of an AI Animator (No AI)',
+            description: "No AI is used in making of this video except the Obvious AI slop made by that one youtuber lol",
+            youtubeId: 'nnA1nJ0DGMY'
+        },
+        {
+            title: 'my crush found my youtube channel',
+            description: "animated story about the time my CRUSH discovered my YOUTUBE CHANNEL?",
+            youtubeId: 'UzpIw24isSg'
+        },
+        {
+            title: 'I  Animated the BEYOND THE SPIDER-VERSE Trailer!!',
+            description: "I animated some of the BEYOND THE SPIDER-VERSE TRAILER in just 5 days, I hope u guys enjoy! I worked hard on this",
+            youtubeId: 'iwxHhhsE7Bc'
+        },
+        {
+            title: 'My first animation video (Click Me!)',
+            description: "This is my very first video! More awesomeness is on the way!",
+            youtubeId: 'ncoQeXfoPlY'
         }
+
 
 
     ];
