@@ -2,6 +2,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const showVideosButton = document.querySelector('#show-videos');
     const videoGallery = document.querySelector('#video-gallery');
     const videoGrid = document.querySelector('#video-grid');
+    const signupToggle = document.querySelector('#signup-toggle');
+    const signupForm = document.querySelector('#signup-form');
+    const signupUsername = document.querySelector('#signup-username');
+    const signupPassword = document.querySelector('#signup-password');
+    const signupStatus = document.querySelector('#signup-status');
+    const themeSelect = document.querySelector('#theme-select');
     const videos = [
         {
             title: 'Pokopia - The Best Pokémon Game Ever Made',
@@ -111,7 +117,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
 
-
     ];
 
     function showVideos() {
@@ -148,7 +153,55 @@ document.addEventListener('DOMContentLoaded', () => {
                 const description = document.createElement('p');
                 description.textContent = video.description;
 
-                card.append(player, title, description);
+                const actions = document.createElement('div');
+                actions.className = 'video-actions';
+
+                const likeButton = document.createElement('button');
+                likeButton.type = 'button';
+                likeButton.textContent = 'Like';
+                likeButton.setAttribute('aria-pressed', 'false');
+                likeButton.addEventListener('click', () => {
+                    const liked = likeButton.getAttribute('aria-pressed') !== 'true';
+                    likeButton.setAttribute('aria-pressed', String(liked));
+                    likeButton.textContent = liked ? 'Liked' : 'Like';
+                });
+
+                const subscribeButton = document.createElement('button');
+                subscribeButton.type = 'button';
+                subscribeButton.textContent = 'Subscribe';
+                subscribeButton.setAttribute('aria-pressed', 'false');
+                subscribeButton.addEventListener('click', () => {
+                    const subscribed = subscribeButton.getAttribute('aria-pressed') !== 'true';
+                    subscribeButton.setAttribute('aria-pressed', String(subscribed));
+                    subscribeButton.textContent = subscribed ? 'Subscribed' : 'Subscribe';
+                });
+
+                const downloadButton = document.createElement('button');
+                downloadButton.type = 'button';
+                downloadButton.textContent = 'Download';
+                let downloadUrl = null;
+                if (video.source) {
+                    const sourceUrl = new URL(video.source, document.baseURI);
+                    if (sourceUrl.origin === window.location.origin) {
+                        downloadUrl = sourceUrl;
+                    }
+                }
+
+                downloadButton.disabled = !downloadUrl;
+                if (downloadUrl) {
+                    downloadButton.addEventListener('click', () => {
+                        const link = document.createElement('a');
+                        link.href = downloadUrl.href;
+                        link.download = downloadUrl.pathname.split('/').pop() || 'video';
+                        link.click();
+                    });
+                } else {
+                    downloadButton.title = 'Downloads are available for locally hosted videos only.';
+                    downloadButton.setAttribute('aria-label', 'Download unavailable for this video');
+                }
+
+                actions.append(likeButton, downloadButton, subscribeButton);
+                card.append(player, title, description, actions);
                 videoGrid.append(card);
             });
         }
@@ -158,6 +211,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     showVideosButton.addEventListener('click', showVideos);
+
+    themeSelect.addEventListener('change', () => {
+        document.documentElement.dataset.theme = themeSelect.value;
+    });
+
+    signupToggle.addEventListener('click', () => {
+        const isExpanded = signupToggle.getAttribute('aria-expanded') === 'true';
+        signupToggle.setAttribute('aria-expanded', String(!isExpanded));
+        signupForm.hidden = isExpanded;
+
+        if (!isExpanded) {
+            signupUsername.focus();
+        }
+    });
+
+    signupForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        signupStatus.textContent = `Demo account created for ${signupUsername.value}. Your details were not saved.`;
+        signupPassword.value = '';
+    });
 
     document.addEventListener('keydown', (event) => {
         if (event.code !== 'Space' || event.repeat) {
