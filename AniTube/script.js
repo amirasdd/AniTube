@@ -63,7 +63,34 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'I Might Be Horribly Addicted To This Game',
             description: "Arknights: Endfield is a 3D real-time strategy RPG on PlayStation 5, PC, and mobile. Version ‘Old Deep Water Dies, by Rising Tide It is Denied’ is live now. Click the link below to get started today!",
             youtubeId: '4s_S3h4BdXo'
+        },
+        {
+            title: 'Something Is Very Wrong Inside Neptune',
+            description: 'Despite its soft, blue look, Neptune is one of the scariest and most mysterious planets that we know of, and it may be much weirder than we thought. From oceans of fire and epic cloud canyons stretching for hundreds of kilometers, to its black ice core with a weird magnetic field that makes no sense at all, this planet might be hiding some of the greatest mysteries in our solar system!',
+            youtubeId: 'or7HNFrK3Lg'
+        },
+        {
+            title: 'How I Got Away With Ditching Class',
+            description: 'So I ditched class and got away with it.....This..is my story CHUN CHUN noise from that one show',
+            youtubeId: 'sivhlOxPJDA'
+        },
+        {
+            title: 'Most Dangerous Times I Almost Died!',
+            description: 'Stories of the times i died..... almost',
+            youtubeId: 'vfdfz2Gf4Kg'
+        },
+        {
+            title: "Don't Skip in High School",
+            description: "Story of how I skipped class to avoid taking a test and well... yeah. Things didn't go as planned.",
+            youtubeId: 'nCPIKP_84qs'
+        },
+        {
+            title: 'MOVE!',
+            description: "I'm touring America with some friends! Get your tix at https://scribbleshowdown.com/ http://domics.spreadshirt.com/",
+            youtubeId: 'MG5ktOZGTyA'
         }
+
+
     ];
 
     function showVideos() {
