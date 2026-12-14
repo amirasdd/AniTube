@@ -22,6 +22,85 @@ body {
         #0f0f0f;
 }
 
+.settings-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid #292929;
+    background: rgb(15 15 15 / 92%);
+    backdrop-filter: blur(12px);
+}
+
+.settings-bar-content {
+    display: flex;
+    width: min(100%, 1200px);
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 auto;
+}
+
+.settings-bar-content strong {
+    margin-right: auto;
+}
+
+.settings-bar select {
+    padding: 0.45rem 0.6rem;
+    border: 1px solid #555;
+    border-radius: 0.4rem;
+    background: #1b1b1b;
+    color: #f1f1f1;
+    font: inherit;
+}
+
+:root[data-theme="light"] {
+    color-scheme: light;
+    background: #f6f6f6;
+    color: #171717;
+}
+
+:root[data-theme="light"] body {
+    background:
+        radial-gradient(ellipse at 50% 42%, rgb(255 0 0 / 5%), transparent 48%),
+        #f6f6f6;
+}
+
+:root[data-theme="light"] p {
+    color: #555;
+}
+
+:root[data-theme="light"] .settings-bar {
+    border-bottom-color: #ddd;
+    background: rgb(246 246 246 / 92%);
+}
+
+:root[data-theme="light"] .settings-bar select,
+:root[data-theme="light"] .signup-form input {
+    border-color: #bbb;
+    background: #fff;
+    color: #171717;
+}
+
+:root[data-theme="light"] .signup-toggle {
+    border-color: #999;
+    color: #171717;
+}
+
+:root[data-theme="light"] .signup-status {
+    color: #176b2a;
+}
+
+:root[data-theme="light"] .video-actions button {
+    border-color: #bbb;
+    background: #fff;
+    color: #171717;
+}
+
+:root[data-theme="light"] .video-actions button[aria-pressed="true"] {
+    border-color: #ff0033;
+    background: #ffe5ec;
+}
+
 .page {
     width: min(100% - 2rem, 1200px);
     margin: 0 auto;
@@ -69,12 +148,67 @@ p {
     transition: background-color 150ms ease, transform 150ms ease;
 }
 
+.signup-toggle {
+    margin-top: 0.75rem;
+    padding: 0.65rem 1rem;
+    border: 1px solid #666;
+    border-radius: 999px;
+    background: transparent;
+    color: #f1f1f1;
+    font: inherit;
+    cursor: pointer;
+}
+
+.signup-form {
+    display: grid;
+    width: min(100%, 22rem);
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+    text-align: left;
+}
+
+.signup-form[hidden] {
+    display: none;
+}
+
+.signup-form p {
+    margin: 0 0 0.25rem;
+}
+
+.signup-form label {
+    font-size: 0.9rem;
+}
+
+.signup-form input {
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid #555;
+    border-radius: 0.5rem;
+    background: #1b1b1b;
+    color: #fff;
+    font: inherit;
+}
+
+.signup-form button {
+    justify-self: start;
+    margin-top: 0.4rem;
+}
+
+.signup-status {
+    min-height: 1.6em;
+    color: #a7e8b0;
+    font-size: 0.9rem;
+}
+
 .show-videos:hover {
     background: #d9002b;
     transform: translateY(-2px);
 }
 
 .show-videos:focus-visible,
+.signup-toggle:focus-visible,
+.signup-form input:focus-visible,
+.video-actions button:focus-visible,
 video:focus-visible,
 iframe:focus-visible {
     outline: 3px solid #fff;
@@ -102,6 +236,33 @@ iframe:focus-visible {
 
 .video-card {
     min-width: 0;
+}
+
+.video-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.85rem;
+}
+
+.video-actions button {
+    padding: 0.55rem 0.9rem;
+    border: 1px solid #555;
+    border-radius: 999px;
+    background: #222;
+    color: #f1f1f1;
+    font: inherit;
+    cursor: pointer;
+}
+
+.video-actions button[aria-pressed="true"] {
+    border-color: #ff0033;
+    background: #4a101d;
+}
+
+.video-actions button:disabled {
+    color: #888;
+    cursor: not-allowed;
 }
 
 .video-card video,
