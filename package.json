@@ -1,0 +1,32 @@
+{
+  "name": "anitube",
+  "version": "1.0.0",
+  "description": "AniTube desktop app",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.anitube.app",
+    "productName": "AniTube",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "style.css",
+      "script.js"
+    ],
+    "win": {
+      "target": "portable",
+      "artifactName": "AniTube.exe"
+    }
+  }
+}
