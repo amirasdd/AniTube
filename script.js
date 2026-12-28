@@ -31,7 +31,18 @@ document.addEventListener("DOMContentLoaded", () => {
             description: "What's life without a few shocks?",
             youtubeId: "751zn7hg1sA",
             author: "Haminations"
-        }
+        },
+        {
+        title: "Being A YouTuber In School"
+        description: "In this video I talk about my personal experiences with being a YouTube animator in school"
+        youtubeId: "jVfKLd_-kzk"
+        author: Toby Animates
+    },
+    {
+        title: "I Regret Leaving YouTube to be a Doctor"
+        description: "Thank you Opera One R2 for sponsoring this video!!"
+        youtubeId: "fK0areQa7-Q"
+        author: "TheAMaazing"
     ];
 
     const VIDEOS_PER_CHANNEL = 15;
