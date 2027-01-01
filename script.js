@@ -8,6 +8,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const signupUsername = document.querySelector("#signup-username");
     const signupPassword = document.querySelector("#signup-password");
     const signupStatus = document.querySelector("#signup-status");
+    const accountPanel = document.querySelector("#account-panel");
+    const accountWelcome = document.querySelector("#account-welcome");
+    const signoutButton = document.querySelector("#signout-button");
+    const publishForm = document.querySelector("#publish-form");
+    const videoTitle = document.querySelector("#video-title");
+    const videoDescription = document.querySelector("#video-description");
+    const videoFile = document.querySelector("#video-file");
+    const publishStatus = document.querySelector("#publish-status");
     const themeSelect = document.querySelector("#theme-select");
 
     const ANIMATOR_CHANNELS = [
@@ -31,23 +39,66 @@ document.addEventListener("DOMContentLoaded", () => {
             description: "What's life without a few shocks?",
             youtubeId: "751zn7hg1sA",
             author: "Haminations"
-        },
-        {
-        title: "Being A YouTuber In School"
-        description: "In this video I talk about my personal experiences with being a YouTube animator in school"
-        youtubeId: "jVfKLd_-kzk"
-        author: Toby Animates
-    },
-    {
-        title: "I Regret Leaving YouTube to be a Doctor"
-        description: "Thank you Opera One R2 for sponsoring this video!!"
-        youtubeId: "fK0areQa7-Q"
-        author: "TheAMaazing"
+        }
     ];
 
     const VIDEOS_PER_CHANNEL = 15;
+    const DATABASE_NAME = "anitube-local-videos";
+    const VIDEO_STORE = "videos";
     let allVideos = [];
     let isLoadingVideos = false;
+    let signedInUsername = "";
+    let databasePromise;
+    const objectUrls = new Set();
+
+    function openVideoDatabase() {
+        if (!databasePromise) {
+            databasePromise = new Promise((resolve, reject) => {
+                const request = indexedDB.open(DATABASE_NAME, 1);
+                request.onupgradeneeded = () => {
+                    request.result.createObjectStore(VIDEO_STORE, { keyPath: "id" });
+                };
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error || new Error("Could not open video storage."));
+                request.onblocked = () => reject(new Error("Video storage is blocked by another AniTube window."));
+            });
+        }
+        return databasePromise;
+    }
+
+    async function savePublishedVideo(video) {
+        const database = await openVideoDatabase();
+        await new Promise((resolve, reject) => {
+            const transaction = database.transaction(VIDEO_STORE, "readwrite");
+            transaction.objectStore(VIDEO_STORE).put(video);
+            transaction.oncomplete = resolve;
+            transaction.onerror = () => reject(transaction.error || new Error("Could not save this video."));
+            transaction.onabort = () => reject(transaction.error || new Error("Saving this video was cancelled."));
+        });
+    }
+
+    async function getPublishedVideos() {
+        const database = await openVideoDatabase();
+        return new Promise((resolve, reject) => {
+            const request = database.transaction(VIDEO_STORE, "readonly")
+                .objectStore(VIDEO_STORE)
+                .getAll();
+            request.onsuccess = () => resolve(request.result.sort((a, b) => b.createdAt - a.createdAt));
+            request.onerror = () => reject(request.error || new Error("Could not load published videos."));
+        });
+    }
+
+    function updateAccountView(username) {
+        signedInUsername = username;
+        const isSignedIn = Boolean(username);
+        signupToggle.hidden = isSignedIn;
+        signupForm.hidden = true;
+        signupToggle.setAttribute("aria-expanded", "false");
+        accountPanel.hidden = !isSignedIn;
+        if (isSignedIn) {
+            accountWelcome.textContent = `Signed in as ${username}`;
+        }
+    }
 
     function shuffleVideos(videos) {
         const shuffled = [...videos];
@@ -123,6 +174,31 @@ document.addEventListener("DOMContentLoaded", () => {
         const card = document.createElement("article");
         card.className = "video-card";
 
+        if (video.isPublishedUpload) {
+            const player = document.createElement("video");
+            player.className = "video-player";
+            player.src = URL.createObjectURL(video.file);
+            objectUrls.add(player.src);
+            player.controls = true;
+            player.preload = "metadata";
+            player.setAttribute("aria-label", `Play ${video.title}`);
+
+            const title = document.createElement("h3");
+            title.className = "video-title";
+            title.textContent = video.title;
+
+            const author = document.createElement("p");
+            author.className = "video-author";
+            author.textContent = `Published by ${video.author}`;
+
+            const description = document.createElement("p");
+            description.className = "video-description";
+            description.textContent = video.description || "";
+
+            card.append(player, title, author, description);
+            return card;
+        }
+
         const thumbnailButton = document.createElement("button");
         thumbnailButton.className = "video-thumbnail";
         thumbnailButton.type = "button";
@@ -166,6 +242,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderVideos(videos) {
+        objectUrls.forEach(url => URL.revokeObjectURL(url));
+        objectUrls.clear();
         videoGrid.replaceChildren();
 
         if (!videos.length) {
@@ -185,30 +263,52 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (isLoadingVideos) return;
         if (!forceRefresh && allVideos.length > 0) {
-            renderVideos(shuffleVideos(allVideos));
+            await renderAvailableVideos();
             videoGallery.scrollIntoView({ behavior: "smooth", block: "start" });
             return;
         }
 
         isLoadingVideos = true;
-        videoGrid.replaceChildren();
-        const loading = document.createElement("p");
-        loading.textContent = "Loading animator videos...";
-        videoGrid.append(loading);
+        let publishedVideos = [];
+        try {
+            publishedVideos = await getPublishedVideos();
+        } catch (error) {
+            console.error("Published video loading failed:", error);
+            publishStatus.textContent = "Could not load videos saved on this device. Try restarting AniTube.";
+        }
+
+        if (publishedVideos.length) {
+            renderVideos(shuffleVideos([...publishedVideos, ...allVideos]));
+        } else {
+            videoGrid.replaceChildren();
+            const loading = document.createElement("p");
+            loading.textContent = "Loading animator videos...";
+            videoGrid.append(loading);
+        }
 
         try {
             const liveVideos = await fetchLiveAnimatorVideos();
             allVideos = removeDuplicateVideos([...liveVideos, ...fallbackVideos]);
-            renderVideos(shuffleVideos(allVideos));
         } catch (error) {
             console.error("Video loading failed:", error);
             allVideos = [...fallbackVideos];
-            renderVideos(shuffleVideos(allVideos));
         } finally {
             isLoadingVideos = false;
         }
 
+        await renderAvailableVideos();
         videoGallery.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function renderAvailableVideos() {
+        let publishedVideos = [];
+        try {
+            publishedVideos = await getPublishedVideos();
+        } catch (error) {
+            console.error("Published video loading failed:", error);
+            publishStatus.textContent = "Could not load videos saved on this device. Try restarting AniTube.";
+        }
+        renderVideos(shuffleVideos([...publishedVideos, ...allVideos]));
     }
 
     let refreshButton = document.querySelector("#refreshVideos");
@@ -237,8 +337,80 @@ document.addEventListener("DOMContentLoaded", () => {
 
     signupForm.addEventListener("submit", event => {
         event.preventDefault();
-        signupStatus.textContent =
-            `Demo account created for ${signupUsername.value}. Your details were not saved.`;
+        const username = signupUsername.value.trim();
         signupPassword.value = "";
+        if (!username) return;
+        try {
+            localStorage.setItem("anitube.username", username);
+        } catch (error) {
+            console.error("Account could not be saved:", error);
+            signupStatus.textContent = "Could not save this demo account on your device.";
+            return;
+        }
+        updateAccountView(username);
+        signupStatus.textContent = `Demo account created for ${username}.`;
     });
+
+    signoutButton.addEventListener("click", () => {
+        try {
+            localStorage.removeItem("anitube.username");
+        } catch (error) {
+            console.error("Sign out failed:", error);
+            publishStatus.textContent = "Could not sign out. Please try again.";
+            return;
+        }
+        updateAccountView("");
+        signupStatus.textContent = "You have signed out.";
+    });
+
+    publishForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!signedInUsername) {
+            publishStatus.textContent = "Create a demo account before publishing.";
+            return;
+        }
+
+        const file = videoFile.files[0];
+        if (!file || !file.type.startsWith("video/")) {
+            publishStatus.textContent = "Choose a valid video file to publish.";
+            return;
+        }
+        const title = videoTitle.value.trim();
+        if (!title) {
+            publishStatus.textContent = "Add a title for your video.";
+            videoTitle.focus();
+            return;
+        }
+
+        const submitButton = publishForm.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
+        publishStatus.textContent = "Saving your video on this device...";
+        try {
+            await savePublishedVideo({
+                id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
+                title,
+                description: videoDescription.value.trim(),
+                author: signedInUsername,
+                file,
+                createdAt: Date.now(),
+                isPublishedUpload: true
+            });
+            publishForm.reset();
+            publishStatus.textContent = "Video published on this device. It is now in the video library.";
+            void showVideos();
+        } catch (error) {
+            console.error("Video publishing failed:", error);
+            publishStatus.textContent = "Could not save this video. Check available device storage and try again.";
+        } finally {
+            submitButton.disabled = false;
+        }
+    });
+
+    try {
+        const savedUsername = localStorage.getItem("anitube.username");
+        if (savedUsername) updateAccountView(savedUsername);
+    } catch (error) {
+        console.error("Saved account could not be loaded:", error);
+        signupStatus.textContent = "Could not load the demo account saved on this device.";
+    }
 });
