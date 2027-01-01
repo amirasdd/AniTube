@@ -24,13 +24,31 @@
             <button class="show-videos" id="show-videos" type="button">Show videos</button>
             <button class="signup-toggle" id="signup-toggle" type="button" aria-expanded="false" aria-controls="signup-form">Create demo account</button>
             <form class="signup-form" id="signup-form" hidden>
-                <p>Demo only: use any username and password. Nothing is saved or sent.</p>
+                <p>Demo account: your username is saved on this device. Your password is never saved or sent.</p>
                 <label for="signup-username">Username</label>
                 <input id="signup-username" name="username" type="text" autocomplete="off" required>
                 <label for="signup-password">Password</label>
                 <input id="signup-password" name="password" type="password" autocomplete="new-password" required>
                 <button class="show-videos" type="submit">Sign up</button>
                 <p class="signup-status" id="signup-status" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+        <section class="account-panel" id="account-panel" aria-label="Publish a video" hidden>
+            <div class="account-heading">
+                <p id="account-welcome"></p>
+                <button class="signup-toggle" id="signout-button" type="button">Sign out</button>
+            </div>
+            <h2>Publish an animated video</h2>
+            <p>Your video is saved on this device and can be watched by anyone using this AniTube installation.</p>
+            <form class="publish-form" id="publish-form">
+                <label for="video-title">Video title</label>
+                <input id="video-title" name="title" type="text" maxlength="120" required>
+                <label for="video-description">Description</label>
+                <textarea id="video-description" name="description" rows="3" maxlength="500"></textarea>
+                <label for="video-file">Video file</label>
+                <input id="video-file" name="video" type="file" accept="video/*" required>
+                <button class="show-videos" type="submit">Publish video</button>
+                <p class="publish-status" id="publish-status" role="status" aria-live="polite"></p>
             </form>
         </section>
         <section class="video-gallery" id="video-gallery" aria-label="Video library" hidden>
