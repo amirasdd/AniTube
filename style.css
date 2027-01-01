@@ -81,9 +81,21 @@ body {
     color: #171717;
 }
 
+:root[data-theme="light"] .publish-form input,
+:root[data-theme="light"] .publish-form textarea {
+    border-color: #bbb;
+    background: #fff;
+    color: #171717;
+}
+
 :root[data-theme="light"] .signup-toggle {
     border-color: #999;
     color: #171717;
+}
+
+:root[data-theme="light"] .account-panel {
+    border-color: #ddd;
+    background: #fff;
 }
 
 :root[data-theme="light"] .signup-status {
@@ -189,6 +201,77 @@ p {
     font: inherit;
 }
 
+.account-panel {
+    margin: 0 auto 3rem;
+    padding: 1.5rem;
+    border: 1px solid #333;
+    border-radius: 1rem;
+    background: #171717;
+}
+
+.account-panel h2 {
+    margin: 0 0 0.5rem;
+}
+
+.account-panel > p {
+    margin-top: 0;
+}
+
+.account-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.account-heading .signup-toggle {
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.publish-form {
+    display: grid;
+    max-width: 34rem;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+}
+
+.publish-form input,
+.publish-form textarea {
+    width: 100%;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid #555;
+    border-radius: 0.5rem;
+    background: #1b1b1b;
+    color: #fff;
+    font: inherit;
+}
+
+.publish-form textarea {
+    resize: vertical;
+}
+
+.publish-form input[type="file"] {
+    padding: 0.5rem;
+}
+
+.publish-form button {
+    justify-self: start;
+    margin-top: 0.4rem;
+}
+
+.publish-form button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+
+.publish-status {
+    min-height: 1.6em;
+    margin: 0;
+    color: #a7e8b0;
+    font-size: 0.9rem;
+}
+
 .signup-form button {
     justify-self: start;
     margin-top: 0.4rem;
@@ -208,6 +291,8 @@ p {
 .show-videos:focus-visible,
 .signup-toggle:focus-visible,
 .signup-form input:focus-visible,
+.publish-form input:focus-visible,
+.publish-form textarea:focus-visible,
 .video-actions button:focus-visible,
 video:focus-visible,
 iframe:focus-visible {
@@ -345,6 +430,10 @@ h1::before {
 
     .hero {
         min-height: 90vh;
+    }
+
+    .account-panel {
+        padding: 1rem;
     }
 }
 
