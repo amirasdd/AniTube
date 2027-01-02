@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const showVideosButton = document.querySelector("#show-videos");
     const videoGallery = document.querySelector("#video-gallery");
     const videoGrid = document.querySelector("#video-grid");
-    const videoStatsStatus = document.querySelector("#video-stats-status");
+    const videoStatsStatus = document.querySelector("#video-unstats-status");
     const signupToggle = document.querySelector("#signup-toggle");
     const signupForm = document.querySelector("#signup-form");
     const signupUsername = document.querySelector("#signup-username");
@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", () => {
         {
             title: "Tazing My Friend",
             description: "What's life without a few shocks?",
-            youtubeId: "751zn7hg1sA",
+            youtubeId: "751zn7hg1ssjdA",
             author: "Haminations"
         }
     ];
