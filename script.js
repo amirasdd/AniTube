@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const showVideosButton = document.querySelector("#show-videos");
     const videoGallery = document.querySelector("#video-gallery");
     const videoGrid = document.querySelector("#video-grid");
+    const videoStatsStatus = document.querySelector("#video-stats-status");
     const signupToggle = document.querySelector("#signup-toggle");
     const signupForm = document.querySelector("#signup-form");
     const signupUsername = document.querySelector("#signup-username");
@@ -45,11 +46,105 @@ document.addEventListener("DOMContentLoaded", () => {
     const VIDEOS_PER_CHANNEL = 15;
     const DATABASE_NAME = "anitube-local-videos";
     const VIDEO_STORE = "videos";
+    const VIDEO_STATS_KEY = "anitube.videoStats";
     let allVideos = [];
     let isLoadingVideos = false;
     let signedInUsername = "";
     let databasePromise;
+    let videoStats = {};
+    let videoStatsAvailable = true;
     const objectUrls = new Set();
+
+    function loadVideoStats() {
+        const savedStats = localStorage.getItem(VIDEO_STATS_KEY);
+        if (!savedStats) return {};
+
+        const parsedStats = JSON.parse(savedStats);
+        if (!parsedStats || typeof parsedStats !== "object" || Array.isArray(parsedStats)) {
+            throw new Error("Saved video stats have an invalid format.");
+        }
+
+        Object.entries(parsedStats).forEach(([key, stats]) => {
+            if (!stats || !Number.isInteger(stats.views) || stats.views < 0 ||
+                !Number.isInteger(stats.likes) || stats.likes < 0 ||
+                typeof stats.liked !== "boolean" || (stats.liked && stats.likes === 0)) {
+                throw new Error(`Saved stats for ${key} have an invalid format.`);
+            }
+        });
+
+        return parsedStats;
+    }
+
+    function getVideoStats(videoKey) {
+        return videoStats[videoKey] || { views: 0, likes: 0, liked: false };
+    }
+
+    function saveVideoStats(videoKey, nextStats) {
+        const updatedStats = { ...videoStats, [videoKey]: nextStats };
+        localStorage.setItem(VIDEO_STATS_KEY, JSON.stringify(updatedStats));
+        videoStats = updatedStats;
+    }
+
+    function showVideoStatsError(error) {
+        console.error("Video stats could not be saved or loaded:", error);
+        videoStatsStatus.textContent = "AniTube stats are unavailable because this device could not read or save them.";
+    }
+
+    function createVideoStats(videoKey) {
+        const stats = getVideoStats(videoKey);
+        const actions = document.createElement("div");
+        actions.className = "video-actions";
+
+        const views = document.createElement("span");
+        views.className = "video-view-count";
+        views.textContent = videoStatsAvailable ? `Views: ${stats.views}` : "Views unavailable";
+        views.setAttribute("aria-label", videoStatsAvailable
+            ? `${stats.views} AniTube views`
+            : "AniTube views unavailable");
+
+        const likeButton = document.createElement("button");
+        likeButton.type = "button";
+        likeButton.textContent = videoStatsAvailable ? `Like · ${stats.likes}` : "Likes unavailable";
+        likeButton.setAttribute("aria-label", videoStatsAvailable
+            ? `${stats.liked ? "Unlike" : "Like"} this video. ${stats.likes} likes`
+            : "AniTube likes unavailable");
+        likeButton.setAttribute("aria-pressed", String(stats.liked));
+        likeButton.disabled = !videoStatsAvailable;
+        likeButton.addEventListener("click", () => {
+            const currentStats = getVideoStats(videoKey);
+            const liked = !currentStats.liked;
+            const nextStats = {
+                ...currentStats,
+                liked,
+                likes: currentStats.likes + (liked ? 1 : -1)
+            };
+            try {
+                saveVideoStats(videoKey, nextStats);
+            } catch (error) {
+                showVideoStatsError(error);
+                return;
+            }
+
+            likeButton.textContent = `${liked ? "Liked" : "Like"} · ${nextStats.likes}`;
+            likeButton.setAttribute("aria-label", `${liked ? "Unlike" : "Like"} this video. ${nextStats.likes} likes`);
+            likeButton.setAttribute("aria-pressed", String(liked));
+        });
+
+        actions.append(views, likeButton);
+        return { actions, views };
+    }
+
+    function countVideoView(videoKey, viewCountElement) {
+        const currentStats = getVideoStats(videoKey);
+        const nextStats = { ...currentStats, views: currentStats.views + 1 };
+        try {
+            saveVideoStats(videoKey, nextStats);
+            viewCountElement.textContent = `Views: ${nextStats.views}`;
+            viewCountElement.setAttribute("aria-label", `${nextStats.views} AniTube views`);
+        } catch (error) {
+            showVideoStatsError(error);
+        }
+    }
 
     function openVideoDatabase() {
         if (!databasePromise) {
@@ -173,6 +268,10 @@ document.addEventListener("DOMContentLoaded", () => {
     function createVideoCard(video) {
         const card = document.createElement("article");
         card.className = "video-card";
+        const videoKey = video.isPublishedUpload
+            ? `upload:${video.id}`
+            : `youtube:${video.youtubeId}`;
+        const stats = createVideoStats(videoKey);
 
         if (video.isPublishedUpload) {
             const player = document.createElement("video");
@@ -182,6 +281,12 @@ document.addEventListener("DOMContentLoaded", () => {
             player.controls = true;
             player.preload = "metadata";
             player.setAttribute("aria-label", `Play ${video.title}`);
+            let viewCounted = false;
+            player.addEventListener("play", () => {
+                if (viewCounted || !videoStatsAvailable) return;
+                viewCounted = true;
+                countVideoView(videoKey, stats.views);
+            });
 
             const title = document.createElement("h3");
             title.className = "video-title";
@@ -195,7 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
             description.className = "video-description";
             description.textContent = video.description || "";
 
-            card.append(player, title, author, description);
+            card.append(player, title, author, description, stats.actions);
             return card;
         }
 
@@ -216,6 +321,7 @@ document.addEventListener("DOMContentLoaded", () => {
         thumbnailButton.append(thumbnail, playIcon);
 
         thumbnailButton.addEventListener("click", () => {
+            if (videoStatsAvailable) countVideoView(videoKey, stats.views);
             const player = document.createElement("iframe");
             player.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(video.youtubeId)}?autoplay=1`;
             player.title = video.title;
@@ -237,7 +343,7 @@ document.addEventListener("DOMContentLoaded", () => {
         description.className = "video-description";
         description.textContent = video.description || "";
 
-        card.append(thumbnailButton, title, author, description);
+        card.append(thumbnailButton, title, author, description, stats.actions);
         return card;
     }
 
@@ -405,6 +511,13 @@ document.addEventListener("DOMContentLoaded", () => {
             submitButton.disabled = false;
         }
     });
+
+    try {
+        videoStats = loadVideoStats();
+    } catch (error) {
+        videoStatsAvailable = false;
+        showVideoStatsError(error);
+    }
 
     try {
         const savedUsername = localStorage.getItem("anitube.username");
