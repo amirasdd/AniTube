@@ -113,6 +113,10 @@ body {
     background: #ffe5ec;
 }
 
+:root[data-theme="light"] .video-view-count {
+    color: #555;
+}
+
 .page {
     width: min(100% - 2rem, 1200px);
     margin: 0 auto;
@@ -326,8 +330,24 @@ iframe:focus-visible {
 .video-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 0.6rem;
     margin-top: 0.85rem;
+}
+
+.video-view-count {
+    color: #aaa;
+    font-size: 0.9rem;
+}
+
+.video-stats-note,
+.video-stats-status {
+    margin: 0 0 0.75rem;
+    font-size: 0.9rem;
+}
+
+.video-stats-status {
+    color: #ff8b8b;
 }
 
 .video-actions button {
